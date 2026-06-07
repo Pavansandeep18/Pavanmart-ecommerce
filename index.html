@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>PavanMart | Modern E‑commerce Store</title>
+  <!-- Google Fonts & simple CSS reset -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: #f7f9fc;
+      color: #1a202c;
+      line-height: 1.5;
+    }
+
+    /* header / navbar */
+    .header {
+      background: white;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0, 0, 0, 0.05);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(0px);
+    }
+
+    .nav-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .logo {
+      font-size: 1.7rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.3px;
+    }
+
+    .cart-icon {
+      background: #f1f5f9;
+      padding: 0.6rem 1.2rem;
+      border-radius: 60px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 1px solid #e2e8f0;
+    }
+
+    .cart-icon:hover {
+      background: #e6edf4;
+      transform: scale(0.98);
+    }
+
+    .cart-count {
+      background: #2a5298;
+      color: white;
+      border-radius: 40px;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    /* main layout */
+    .container {
+      max-width: 1280px;
+      margin: 2rem auto;
+      padding: 0 2rem;
+    }
+
+    .page-title {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 2rem;
+      margin-top: 1rem;
+    }
+
+    .product-card {
+      background: white;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.02), 0 2px 6px rgba(0,0,0,0.05);
+      transition: transform 0.2s, box-shadow 0.2s;
+      border: 1px solid #edf2f7;
+    }
+
+    .product-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 25px -12px rgba(0, 0, 0, 0.1);
+    }
+
+    .product-img {
+      background: #f1f5f9;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      font-weight: 500;
+      border-bottom: 1px solid #eef2f6;
+    }
+
+    .product-info {
+      padding: 1.2rem;
+    }
+
+    .product-title {
+      font-weight: 700;
+      font-size: 1.2rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .product-price {
+      color: #2c6e9e;
+      font-weight: 700;
+      font-size: 1.3rem;
+      margin: 0.6rem 0;
+    }
+
+    .add-btn {
+      width: 100%;
+      background: #1e293b;
+      color: white;
+      border: none;
+      padding: 0.7rem;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .add-btn:hover {
+      background: #0f172a;
+      transform: scale(0.98);
+    }
+
+    /* CART SIDEBAR (MODAL) */
+    .cart-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(3px);
+      z-index: 200;
+      visibility: hidden;
+      opacity: 0;
+      transition: all 0.2s ease;
+    }
+
+    .cart-overlay.open {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 100%;
+      max-width: 480px;
+      height: 100%;
+      background: white;
+      box-shadow: -5px 0 25px rgba(0,0,0,0.1);
+      z-index: 201;
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cart-overlay.open .cart-drawer {
+      transform: translateX(0);
+    }
+
+    .cart-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid #eef2f6;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cart-header h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .close-cart {
+      background: none;
+      border: none;
+      font-size: 1.8rem;
+      cursor: pointer;
+      color: #5b6e8c;
+      transition: color 0.2s;
+    }
+
+    .close-cart:hover {
+      color: #1e293b;
+    }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem 1.5rem;
+    }
+
+    .cart-item {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #edf2f7;
+    }
+
+    .cart-item-img {
+      width: 65px;
+      height: 65px;
+      background: #f1f5f9;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+
+    .cart-item-details {
+      flex: 1;
+    }
+
+    .cart-item-title {
+      font-weight: 600;
+    }
+
+    .cart-item-price {
+      font-size: 0.85rem;
+      color: #2c6e9e;
+      font-weight: 500;
+    }
+
+    .cart-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .qty-btn {
+      background: #f1f5f9;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 30px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background 0.15s;
+    }
+
+    .qty-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .item-qty {
+      font-weight: 600;
+      min-width: 24px;
+      text-align: center;
+    }
+
+    .remove-item {
+      background: none;
+      border: none;
+      color: #e53e3e;
+      font-size: 0.75rem;
+      cursor: pointer;
+      margin-left: 12px;
+      text-decoration: underline;
+      font-weight: 500;
+    }
+
+    .remove-item:hover {
+      color: #b91c1c;
+    }
+
+    .cart-footer {
+      padding: 1.5rem;
+      border-top: 1px solid #eef2f6;
+      background: white;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .checkout-btn {
+      width: 100%;
+      background: #2a5298;
+      color: white;
+      border: none;
+      padding: 0.9rem;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .checkout-btn:hover {
+      background: #1e3c72;
+      transform: scale(0.99);
+    }
+
+    .empty-cart-msg {
+      text-align: center;
+      color: #718096;
+      padding: 2rem;
+    }
+
+    /* toast message */
+    .toast {
+      position: fixed;
+      bottom: 25px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.9);
+      background: #1e293b;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 60px;
+      font-weight: 500;
+      opacity: 0;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 300;
+      pointer-events: none;
+      font-size: 0.9rem;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.15);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    @media (max-width: 680px) {
+      .container {
+        padding: 0 1rem;
+      }
+      .nav-container {
+        padding: 0.8rem 1rem;
+      }
+      .cart-drawer {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="nav-container">
+    <div class="logo">🛍️ PavanMart</div>
+    <div class="cart-icon" id="cartIconBtn">
+      <span>🛒 Cart</span>
+      <span class="cart-count" id="cartCount">0</span>
+    </div>
+  </div>
+</div>
+
+<main class="container">
+  <div class="page-title">✨ New Arrivals</div>
+  <div class="products-grid" id="productsGrid"></div>
+</main>
+
+<!-- Cart Sidebar -->
+<div id="cartOverlay" class="cart-overlay">
+  <div class="cart-drawer">
+    <div class="cart-header">
+      <h2>Your Cart</h2>
+      <button class="close-cart" id="closeCartBtn" aria-label="Close cart">&times;</button>
+    </div>
+    <div class="cart-items" id="cartItemsList">
+      <!-- dynamic cart items will appear here -->
+      <div class="empty-cart-msg">Your cart is empty.</div>
+    </div>
+    <div class="cart-footer">
+      <div class="total-row">
+        <span>Total</span>
+        <span id="cartTotal">$0.00</span>
+      </div>
+      <button class="checkout-btn" id="checkoutBtn">Checkout securely</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastMsg" class="toast">Item added to cart</div>
+
+<script>
+  // ---------- PRODUCT DATA (premium curated items) ----------
+  const products = [
+    { id: 1, name: "Minimalist Backpack", price: 49.99, emoji: "🎒", category: "bags" },
+    { id: 2, name: "Wireless Noise Buds", price: 79.99, emoji: "🎧", category: "audio" },
+    { id: 3, name: "Smart Watch Series X", price: 189.99, emoji: "⌚", category: "wearables" },
+    { id: 4, name: "Organic Cotton Tee", price: 24.99, emoji: "👕", category: "clothing" },
+    { id: 5, name: "Ceramic Coffee Mug", price: 14.99, emoji: "☕", category: "home" },
+    { id: 6, name: "Desk LED Lamp", price: 32.50, emoji: "💡", category: "electronics" },
+    { id: 7, name: "Leather Wallet", price: 39.90, emoji: "👛", category: "accessories" },
+    { id: 8, name: "Yoga Mat Non-Slip", price: 44.99, emoji: "🧘", category: "sports" }
+  ];
+
+  // ---------- CART STATE (stored in localStorage) ----------
+  let cart = []; // each item: { id, quantity, name, price, emoji }
+
+  // Load cart from localStorage
+  function loadCart() {
+    const stored = localStorage.getItem("pavanmart_cart");
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) cart = parsed;
+        else cart = [];
+      } catch(e) { cart = []; }
+    } else {
+      cart = [];
+    }
+    // ensure each cart item has valid structure (defensive)
+    cart = cart.filter(item => item && typeof item === 'object' && item.id && typeof item.quantity === 'number');
+    renderCartUI();
+    updateCartCounter();
+  }
+
+  // Save cart to localStorage
+  function saveCart() {
+    localStorage.setItem("pavanmart_cart", JSON.stringify(cart));
+    updateCartCounter();
+    renderCartUI();
+  }
+
+  // find product index in cart by id
+  function findCartItem(productId) {
+    return cart.findIndex(item => item.id === productId);
+  }
+
+  // add product to cart (or increase quantity)
+  function addToCart(productId) {
+    const product = products.find(p => p.id === productId);
+    if (!product) return;
+
+    const existingIndex = findCartItem(productId);
+    if (existingIndex !== -1) {
+      cart[existingIndex].quantity += 1;
+      showToast(`+1 more ${product.name}`);
+    } else {
+      cart.push({
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        emoji: product.emoji,
+        quantity: 1
+      });
+      showToast(`${product.name} added to cart`);
+    }
+    saveCart();
+  }
+
+  // update quantity (+/-)
+  function updateQuantity(productId, delta) {
+    const idx = findCartItem(productId);
+    if (idx === -1) return;
+    const newQty = cart[idx].quantity + delta;
+    if (newQty <= 0) {
+      // remove item
+      cart.splice(idx, 1);
+      showToast("Item removed");
+    } else {
+      cart[idx].quantity = newQty;
+    }
+    saveCart();
+  }
+
+  // remove completely
+  function removeItem(productId) {
+    const idx = findCartItem(productId);
+    if (idx !== -1) {
+      cart.splice(idx, 1);
+      showToast("Item removed from cart");
+      saveCart();
+    }
+  }
+
+  // update cart counter badge
+  function updateCartCounter() {
+    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+    const badge = document.getElementById("cartCount");
+    if (badge) badge.innerText = totalItems;
+  }
+
+  // compute total price
+  function computeTotal() {
+    return cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  }
+
+  // escapeHtml to avoid injection
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, function(m) {
+      if(m === '&') return '&amp;';
+      if(m === '<') return '&lt;';
+      if(m === '>') return '&gt;';
+      return m;
+    });
+  }
+
+  // render cart items inside sidebar
+  function renderCartUI() {
+    const cartContainer = document.getElementById("cartItemsList");
+    const totalSpan = document.getElementById("cartTotal");
+    if (!cartContainer) return;
+
+    if (cart.length === 0) {
+      cartContainer.innerHTML = `<div class="empty-cart-msg">🛒 Your cart is empty.<br>Add some stylish items!</div>`;
+      if (totalSpan) totalSpan.innerText = `$0.00`;
+      return;
+    }
+
+    let html = '';
+    cart.forEach(item => {
+      const itemTotal = (item.price * item.quantity).toFixed(2);
+      html += `
+        <div class="cart-item" data-cart-id="${item.id}">
+          <div class="cart-item-img">${escapeHtml(item.emoji)}</div>
+          <div class="cart-item-details">
+            <div class="cart-item-title">${escapeHtml(item.name)}</div>
+            <div class="cart-item-price">$${item.price.toFixed(2)}</div>
+            <div class="cart-item-actions">
+              <button class="qty-btn" data-id="${item.id}" data-delta="-1" aria-label="Decrease quantity">−</button>
+              <span class="item-qty">${item.quantity}</span>
+              <button class="qty-btn" data-id="${item.id}" data-delta="1" aria-label="Increase quantity">+</button>
+              <button class="remove-item" data-id="${item.id}" data-remove="true" aria-label="Remove item">Remove</button>
+            </div>
+          </div>
+          <div style="font-weight:600; margin-left:auto;">$${itemTotal}</div>
+        </div>
+      `;
+    });
+    cartContainer.innerHTML = html;
+    const total = computeTotal();
+    if (totalSpan) totalSpan.innerText = `$${total.toFixed(2)}`;
+
+    // attach event listeners to dynamic cart buttons (QTY + REMOVE)
+    document.querySelectorAll('.qty-btn').forEach(btn => {
+      btn.removeEventListener('click', handleQtyClick);
+      btn.addEventListener('click', handleQtyClick);
+    });
+    document.querySelectorAll('.remove-item').forEach(btn => {
+      btn.removeEventListener('click', handleRemoveClick);
+      btn.addEventListener('click', handleRemoveClick);
+    });
+  }
+
+  // separate handlers to avoid duplicate binding
+  function handleQtyClick(e) {
+    e.stopPropagation();
+    const btn = e.currentTarget;
+    const id = parseInt(btn.getAttribute('data-id'));
+    const delta = parseInt(btn.getAttribute('data-delta'));
+    if (!isNaN(id) && !isNaN(delta)) {
+      updateQuantity(id, delta);
+    }
+  }
+
+  function handleRemoveClick(e) {
+    e.stopPropagation();
+    const btn = e.currentTarget;
+    const id = parseInt(btn.getAttribute('data-id'));
+    if (!isNaN(id)) {
+      removeItem(id);
+    }
+  }
+
+  // show toast message with smooth feedback
+  let toastTimeout;
+  function showToast(message) {
+    const toast = document.getElementById("toastMsg");
+    if (toastTimeout) clearTimeout(toastTimeout);
+    toast.innerText = message;
+    toast.classList.add("show");
+    toastTimeout = setTimeout(() => {
+      toast.classList.remove("show");
+    }, 2000);
+  }
+
+  // RENDER PRODUCT GRID (dynamic product listing)
+  function renderProducts() {
+    const grid = document.getElementById("productsGrid");
+    if (!grid) return;
+    let productHTML = "";
+    products.forEach(prod => {
+      productHTML += `
+        <div class="product-card">
+          <div class="product-img">${prod.emoji}</div>
+          <div class="product-info">
+            <div class="product-title">${escapeHtml(prod.name)}</div>
+            <div class="product-price">$${prod.price.toFixed(2)}</div>
+            <button class="add-btn" data-id="${prod.id}">Add to Cart</button>
+          </div>
+        </div>
+      `;
+    });
+    grid.innerHTML = productHTML;
+
+    // attach add-to-cart events (delegation also works but direct binding is fine)
+    document.querySelectorAll('.add-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const id = parseInt(btn.getAttribute('data-id'));
+        if (!isNaN(id)) addToCart(id);
+      });
+    });
+  }
+
+  // ---------- CART MODAL / SIDEBAR LOGIC ----------
+  const overlay = document.getElementById("cartOverlay");
+  const openCartBtn = document.getElementById("cartIconBtn");
+  const closeCartBtn = document.getElementById("closeCartBtn");
+
+  function openCartModal() {
+    if (overlay) {
+      overlay.classList.add("open");
+      // Prevent body scroll when cart open (optional UX enhancement)
+      document.body.style.overflow = 'hidden';
+      renderCartUI(); // fresh render when opening
+    }
+  }
+
+  function closeCartModal() {
+    if (overlay) {
+      overlay.classList.remove("open");
+      document.body.style.overflow = '';
+    }
+  }
+
+  if (openCartBtn) openCartBtn.addEventListener("click", openCartModal);
+  if (closeCartBtn) closeCartBtn.addEventListener("click", closeCartModal);
+  if (overlay) {
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) closeCartModal();
+    });
+  }
+
+  // CHECKOUT action with enhanced flow and success handling
+  const checkoutBtn = document.getElementById("checkoutBtn");
+  if (checkoutBtn) {
+    checkoutBtn.addEventListener("click", () => {
+      if (cart.length === 0) {
+        showToast("Your cart is empty! Add some items first.");
+        return;
+      }
+      const total = computeTotal().toFixed(2);
+      const orderSummary = cart.map(item => `${item.name} x${item.quantity}`).join(", ");
+      // simulate order confirmation with modern alert (user friendly)
+      alert(`🎉 Order placed successfully!\n\nItems: ${orderSummary}\nTotal: $${total}\n\nThank you for shopping at PavanMart.`);
+      // clear cart after checkout
+      cart = [];
+      saveCart();
+      closeCartModal();
+      showToast("Order confirmed! Cart cleared.");
+      renderCartUI();   // update empty cart view
+    });
+  }
+
+  // Event listener for Escape key to close drawer
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && overlay && overlay.classList.contains('open')) {
+      closeCartModal();
+    }
+  });
+
+  // Initialize entire app: load products, cart state, and sync UI
+  function init() {
+    renderProducts();
+    loadCart();   // this also calls renderCartUI & update badge
+  }
+
+  // optional: when localStorage changes across tabs (just for consistency)
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'pavanmart_cart') {
+      loadCart();
+    }
+  });
+
+  // start everything
+  init();
+</script>
+</body>
+</html>s
